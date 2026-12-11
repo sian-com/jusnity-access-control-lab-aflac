@@ -1,4 +1,4 @@
-name: jusnity-lab-d10-main
+name: jusnity-lab-d10-solution
 
 # ネットワーク：外へつながるのは gateway の edge だけ。api と db は内部専用（internal: true）の網だけにつなぐ。
 # db は back 網だけにいるので、gateway から db:5432 へは届かない。
