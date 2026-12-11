@@ -1,5 +1,14 @@
 name: jusnity-lab-d10-main
 
+# ネットワーク：外へつながるのは gateway の edge だけ。api と db は内部専用（internal: true）の網だけにつなぐ。
+# db は back 網だけにいるので、gateway から db:5432 へは届かない。
+networks:
+  edge: {}
+  front:
+    internal: true
+  back:
+    internal: true
+
 services:
   db:
     image: postgres:16-alpine
@@ -9,6 +18,7 @@ services:
       POSTGRES_PASSWORD: demo_pg_root_pass_change_me
     volumes:
       - ./db/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    networks: [back]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d lab_policy_portal"]
       interval: 2s
@@ -22,6 +32,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    networks: [front, back]
     expose:
       - "8000"
 
@@ -31,5 +42,6 @@ services:
       - ./gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - api
+    networks: [edge, front]
     ports:
       - "127.0.0.1:${LAB_PORT:-18880}:8080"

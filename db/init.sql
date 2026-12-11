@@ -116,10 +116,11 @@ SELECT
 FROM generate_series(1, 200) AS g(i);
 
 -- アプリの接続ロール（両ブランチ共通。スーパーユーザーではない）。
--- 読めるのは4つの業務表、書けるのは照会の記録と監視の通知の2表だけ（追記のみ）。
+-- 読めるのはアプリが使う2つの業務表（lab_sessions・lab_policies）だけ、書けるのは照会の記録と監視の通知の2表だけ（追記のみ）。
+-- lab_members・lab_agents（代理店の代表者名・電話番号を含む）はアプリが読まないので権限を与えない。
 CREATE ROLE portal_app LOGIN PASSWORD 'portal_app_demo_pass';
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO portal_app;
-GRANT SELECT ON lab_members, lab_agents, lab_sessions, lab_policies TO portal_app;
+GRANT SELECT ON lab_sessions, lab_policies TO portal_app;
 GRANT INSERT ON query_audit_logs, security_alerts TO portal_app;
 GRANT USAGE ON SEQUENCE query_audit_logs_log_id_seq, security_alerts_alert_id_seq TO portal_app;
