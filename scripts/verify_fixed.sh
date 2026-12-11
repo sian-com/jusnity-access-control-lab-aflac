@@ -158,6 +158,7 @@ if d.get("policy", {}).get("holder_name") != "鈴木 一郎":
     fail(f"agency B lookup broken: {d}")
 expect("/api/agent/customers", "tok_member_sato", 403, FORBIDDEN)
 expect("/api/agent/customers/PL-10002", "tok_member_sato", 403, FORBIDDEN)
+expect("/api/agent/customers/PL-10002", "tok_member_yamada", 403, FORBIDDEN)  # 山田さんの番号（1）を代理店Aの番号（1）として扱わない（佐藤さんの契約を読めない）
 expect("/api/member/policies", "tok_agent_a", 403, FORBIDDEN)
 expect("/api/member/policies/PL-10001", "tok_agent_a", 403, FORBIDDEN)  # 代理店Aの番号（1）と山田さんの番号（1）が重なっても読めない
 d, _ = expect("/api/agent/customers?limit=50&offset=50", "tok_agent_a", 200)
@@ -214,6 +215,7 @@ checks = [
     ("other agency denied", count(actor_type="agent", actor_id=1, target_ref="policy:PL-10003", decision="denied_not_found"), 1),
     ("wrong role denied", count(actor_type="member", actor_id=2, decision="denied_forbidden"), 2),
     ("agent on member entry denied", count(actor_type="agent", actor_id=1, decision="denied_forbidden"), 2),
+    ("member on agent detail denied", count(actor_type="member", actor_id=1, endpoint_kind="agent_customer_detail", target_ref="policy:PL-10002", decision="denied_forbidden"), 1),
     ("malformed policy no recorded as invalid", count(actor_type="member", actor_id=1, target_ref="policy:invalid", decision="denied_not_found"), 1),
     ("malformed limit recorded as invalid", count(actor_type="agent", actor_id=2, target_ref="list:invalid", decision="denied_invalid_limit"), 2),
     ("invalid limit denied", count(actor_type="agent", actor_id=2, decision="denied_invalid_limit"), 5),
