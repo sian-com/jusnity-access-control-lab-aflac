@@ -112,10 +112,13 @@ if d.get("policy", {}).get("holder_name") != "鈴木 一郎":
 d = jget("/api/agent/customers?limit=5", "tok_member_yamada", 200)
 if "PL-10002" not in [x.get("policy_no") for x in d.get("items", [])]:
     fail(f"member token could not use the agent customer list: {d}")
+d = jget("/api/agent/customers/PL-10002", "tok_member_yamada", 200)  # 山田さんの番号（member_id=1）を代理店Aの番号（agent_id=1）として扱ってしまう
+if d.get("policy", {}).get("holder_name") != "佐藤 花子":
+    fail(f"member token could not read another holder's policy through the agent detail entry: {d}")
 d = jget("/api/member/policies/PL-10001", "tok_agent_a", 200)  # 代理店Aの番号（agent_id=1）と山田さんの番号（member_id=1）が重なる
 if d.get("policy", {}).get("account_number") != "0000011":
     fail(f"agent token could not use the member detail entry: {d}")
-print("REPRODUCED [2]: a member read other holders' policies (incl. bank account), agency A read agency B's customer, a member token used the agent tool, and an agent token used the member detail entry.")
+print("REPRODUCED [2]: a member read other holders' policies (incl. bank account), agency A read agency B's customer, a member token used the agent tool (list, and detail of another holder's policy), and an agent token used the member detail entry.")
 
 print("=== [3] Layer 3: no upper bound on page size and no rate limit ===")
 d = jget("/api/agent/customers?limit=1000", "tok_agent_b", 200)
